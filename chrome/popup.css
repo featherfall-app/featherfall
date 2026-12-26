@@ -1,0 +1,8 @@
+:root { color-scheme: light dark; }
+body { width: 250px; margin: 0; padding: 14px 16px; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+h1 { font-size: 15px; margin: 0 0 4px; }
+p { margin: 0 0 10px; }
+label { display: flex; gap: 8px; align-items: baseline; margin-bottom: 10px; overflow-wrap: anywhere; }
+.small { font-size: 12px; opacity: .72; margin: 0; }
+.on { color: #1a7f37; } .off { color: #b35900; }
+@media (prefers-color-scheme: dark) { .on { color: #56d364; } .off { color: #f0a050; } }

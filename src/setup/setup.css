@@ -1,0 +1,26 @@
+:root { color-scheme: dark; --bg: #100d16; --line: rgba(255, 255, 255, 0.13); --soft: rgba(240, 234, 246, 0.66); }
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(120% 70% at 50% -10%, #33224a 0%, #1a1426 46%, var(--bg) 100%); color: #f4f0f8; font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; min-height: 100vh; user-select: none; }
+main { width: 440px; margin: 0 auto; padding: 14px 0 20px; }
+#logo { display: block; width: 88px; height: 88px; margin: 0 auto -2px; }
+h1 { margin: 0; text-align: center; font: 600 23px/1.25 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; letter-spacing: -0.2px; }
+.lead { margin: 7px 0 15px; text-align: center; color: var(--soft); }
+label { display: block; margin: 0 0 5px; font-weight: 600; }
+label em { font-style: normal; font-weight: 400; color: var(--soft); margin-left: 6px; font-size: 12.5px; }
+.row { display: flex; gap: 8px; }
+input { flex: 1; min-width: 0; height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.32); color: #fff; font: 13.5px Consolas, "Cascadia Mono", monospace; outline: none; }
+input:focus { border-color: #ff8fa6; box-shadow: 0 0 0 3px rgba(255, 127, 166, 0.2); }
+input.good { border-color: rgba(120, 220, 160, 0.75); }
+input.bad { border-color: #ff8f7a; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.get { height: 36px; padding: 0 13px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.07); white-space: nowrap; }
+.get:hover { background: rgba(255, 255, 255, 0.14); }
+.note { margin: 5px 2px 11px; min-height: 18px; font-size: 12.5px; color: var(--soft); }
+.note.bad { color: #ffb19f; }
+.note.good { color: #9fe6bd; }
+#save { display: block; width: 100%; height: 42px; margin-top: 3px; border: 0; border-radius: 21px; font-weight: 650; font-size: 15px; color: #21121a; background: linear-gradient(90deg, #ffb27a, #ff7fa6 55%, #b98bf0); }
+#save:hover { filter: brightness(1.06); }
+#save:disabled { opacity: 0.55; cursor: default; }
+#later { display: block; margin: 9px auto 0; border: 0; background: none; color: var(--soft); font-size: 12.5px; }
+#later:hover { color: #fff; }
+.small { margin: 12px 0 0; text-align: center; font-size: 11.5px; color: rgba(240, 234, 246, 0.5); }

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <title>Featherfall</title>
+  <link rel="stylesheet" href="setup.css">
+</head>
+<body>
+  <main>
+    <canvas id="logo" width="176" height="176" aria-hidden="true"></canvas>
+    <h1>Give Featherfall its AI</h1>
+    <p class="lead">You use your own key and pay the AI company only for what you use. A simple command costs far less than a cent.</p>
+    <form id="form" autocomplete="off">
+      <label for="claude">Claude key <em>needed</em></label>
+      <div class="row"><input id="claude" name="ANTHROPIC_API_KEY" type="password" spellcheck="false" placeholder="sk-ant-…"><button type="button" class="get" data-link="claude">Get one</button></div>
+      <p class="note" id="n-ANTHROPIC_API_KEY">Make an account, add $5 under Billing, then create a key.</p>
+      <label for="groq">Groq key <em>free, makes simple things cheaper</em></label>
+      <div class="row"><input id="groq" name="GROQ_API_KEY" type="password" spellcheck="false" placeholder="gsk_…"><button type="button" class="get" data-link="groq">Get one</button></div>
+      <p class="note" id="n-GROQ_API_KEY"></p>
+      <label for="gemini">Gemini key <em>optional, a backup when Claude is busy</em></label>
+      <div class="row"><input id="gemini" name="GEMINI_API_KEY" type="password" spellcheck="false"><button type="button" class="get" data-link="gemini">Get one</button></div>
+      <p class="note" id="n-GEMINI_API_KEY"></p>
+      <button id="save" type="submit">Save and start</button>
+      <button id="later" type="button">Later. Only simple commands work without a key</button>
+    </form>
+    <p class="small">Your keys stay in the password store of this Windows account. They are never put in a file and only go to the company they belong to.</p>
+  </main>
+  <script src="../overlay/feather.js"></script>
+  <script src="setup.js"></script>
+</body>
+</html>

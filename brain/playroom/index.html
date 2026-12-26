@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Playroom</title>
+<style>html,body{margin:0;height:100%;background:#20242c;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style></head>
+<body><canvas id="c"></canvas><script>
+// A practice room for hands.py: everything is painted on one canvas, so Windows and Chrome can't say where anything is.
+// #old = an old-style customer program    #puzzle = a jigsaw    #moles = things that light up, click them in the right order
+// #chat = a chat program that doesn't exist: every number n looks and works differently, so nobody can have learned it before
+// The window title always tells the true state, so a test can check it without looking. (#chat keeps it secret: only the test gets it.)
+const c = document.getElementById('c'), x = c.getContext('2d'), F = '"Segoe UI",Tahoma,sans-serif';
+let W, H, seed = Number(new URLSearchParams(location.search).get('n') || 1), spots = [], down = null, mouse = { x: 0, y: 0 };
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 5; i++) rnd();
+const T = (s, px, py, size = 15, col = '#111', align = 'left', w = 400) => { x.font = `${w} ${size}px ${F}`; x.fillStyle = col; x.textAlign = align; x.textBaseline = 'middle'; x.fillText(s, px, py); };
+const box = (a, b, w, h, f, s, r = 0) => { x.beginPath(); x.roundRect(a, b, w, h, r); if (f) { x.fillStyle = f; x.fill(); } if (s) { x.strokeStyle = s; x.lineWidth = 1; x.stroke(); } };
+const spot = (name, a, b, w, h, go) => spots.push({ name, x: a, y: b, w, h, go });
+const hit = (px, py) => [...spots].reverse().find((s) => px >= s.x && px <= s.x + s.w && py >= s.y && py <= s.y + s.h);
+window.truth = () => spots.map((s) => ({ name: s.name, x: s.x, y: s.y, w: s.w, h: s.h }));
+
+// ---------- the old program ----------
+const old = { page: 'list', rows: [['Blue Bakery', '555 0110'], ['Hassan Motors', '555 0177'], ['Lily Park', '555 0123']], f: { name: '', phone: '', city: '' }, at: '', menu: false, say: 'Ready', ask: false };
+function bevel(a, b, w, h, up = true, f = '#d6d2c8') { box(a, b, w, h, f); x.lineWidth = 1; for (const [c1, d] of [[up ? '#fff' : '#77736a', 0], [up ? '#77736a' : '#fff', 1]]) { x.strokeStyle = c1; x.beginPath(); if (d) { x.moveTo(a + w - .5, b); x.lineTo(a + w - .5, b + h - .5); x.lineTo(a, b + h - .5); } else { x.moveTo(a + .5, b + h); x.lineTo(a + .5, b + .5); x.lineTo(a + w, b + .5); } x.stroke(); } }
+function drawOld() {
+  const w = Math.min(860, W - 60), h = Math.min(560, H - 60), a = Math.round((W - w) / 2), b = Math.round((H - h) / 2);
+  bevel(a, b, w, h); box(a + 3, b + 3, w - 6, 24, '#1f3b73'); T('Ledger 3.1  -  Customers', a + 12, b + 15, 13, '#fff', 'left', 600);
+  let mx = a + 8; for (const m of ['File', 'Customer', 'View', 'Help']) { x.font = `400 14px ${F}`; const mw = x.measureText(m).width + 18; if (old.menu && m === 'Customer') box(mx, b + 30, mw, 22, '#1f3b73'); T(m, mx + 9, b + 41, 14, old.menu && m === 'Customer' ? '#fff' : '#111'); spot(`menu ${m}`, mx, b + 30, mw, 22, () => { old.menu = m === 'Customer' && !old.menu; }); mx += mw; }
+  const L = a + 14, Tt = b + 62;
+  if (old.page === 'list') {
+    bevel(L, Tt, w - 28, h - 130, false, '#fff'); box(L + 2, Tt + 2, w - 32, 24, '#c9c5ba'); T('Name', L + 12, Tt + 14, 13, '#111', 'left', 600); T('Phone', L + 330, Tt + 14, 13, '#111', 'left', 600);
+    old.rows.forEach((r, i) => { const y = Tt + 30 + i * 24; T(r[0], L + 12, y + 12, 14); T(r[1], L + 330, y + 12, 14); spot(`row ${r[0]}`, L + 2, y, w - 32, 24, () => {}); });
+  } else {
+    [['name', 'Name'], ['phone', 'Phone'], ['city', 'City']].forEach(([k, l], i) => {
+      const y = Tt + 24 + i * 48; T(l, L + 20, y + 13, 14); bevel(L + 120, y, 320, 26, false, '#fff'); T(old.f[k] + (old.at === k ? '|' : ''), L + 128, y + 14, 14); spot(`field ${l}`, L + 120, y, 320, 26, () => { old.at = k; }); });
+    btn('Save', L + 120, Tt + 180, 92, () => { if (!old.f.name) { old.ask = true; return; } old.rows.push([old.f.name, old.f.phone]); old.f = { name: '', phone: '', city: '' }; old.page = 'list'; old.say = `Saved ${old.rows.at(-1).join(', ')}`; });
+    btn('Clear', L + 222, Tt + 180, 92, () => { old.f = { name: '', phone: '', city: '' }; }); btn('Back', L + 324, Tt + 180, 92, () => { old.page = 'list'; });
+  }
+  bevel(a + 4, b + h - 28, w - 8, 24, false); T(old.say, a + 14, b + h - 15, 13, '#333');
+  if (old.menu) { const X = a + 8 + 45; bevel(X, b + 53, 190, 78); [['New customer', () => { old.page = 'new'; old.at = 'name'; }], ['Find…', () => { old.say = 'Nothing to find yet'; }], ['Print list', () => { old.say = 'No printer'; }]].forEach(([n, f], i) => { T(n, X + 14, b + 67 + i * 25, 14); spot(`item ${n}`, X + 2, b + 55 + i * 25, 186, 24, () => { old.menu = false; f(); }); }); }
+  if (old.ask) { const X = a + w / 2 - 150, Y = b + h / 2 - 60; bevel(X, Y, 300, 120); box(X + 3, Y + 3, 294, 22, '#1f3b73'); T('Ledger', X + 10, Y + 14, 13, '#fff'); T('A customer needs a name.', X + 24, Y + 52, 14); btn('OK', X + 104, Y + 78, 92, () => { old.ask = false; }); }
+  document.title = `Playroom old: ${old.rows.length} customers, last ${old.rows.at(-1).join(' ')}`;
+}
+function btn(n, a, b, w, go) { const p = down && down.name === `button ${n}`; bevel(a, b, w, 28, !p); T(n, a + w / 2, b + 15, 14, '#111', 'center'); spot(`button ${n}`, a, b, w, 28, go); }
+
+// ---------- the jigsaw ----------
+const P = { n: 3, m: 2, s: 0, list: [], drag: null };
+function scene(s, w, h) {                                   // a little landscape, painted from shapes
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#5b7fd6'); g.addColorStop(.6, '#f6c08f'); g.addColorStop(1, '#f9dfb5'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#fff3b0'; x.beginPath(); x.arc(w * .8, h * .24, h * .11, 0, 7); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.85)'; for (const [a, b, r] of [[.16, .2, .06], [.22, .17, .08], [.29, .2, .06]]) { x.beginPath(); x.arc(w * a, h * b, h * r, 0, 7); x.fill(); }
+  x.fillStyle = '#5a7d5a'; x.beginPath(); x.moveTo(0, h * .72); x.quadraticCurveTo(w * .25, h * .42, w * .55, h * .7); x.quadraticCurveTo(w * .8, h * .5, w, h * .66); x.lineTo(w, h); x.lineTo(0, h); x.fill();
+  x.fillStyle = '#3f8f4f'; x.fillRect(0, h * .78, w, h * .22);
+  x.fillStyle = '#b4472f'; x.fillRect(w * .43, h * .62, w * .14, h * .2); x.fillStyle = '#7a2d1d'; x.beginPath(); x.moveTo(w * .41, h * .63); x.lineTo(w * .5, h * .5); x.lineTo(w * .59, h * .63); x.fill(); x.fillStyle = '#ffe9a8'; x.fillRect(w * .47, h * .68, w * .04, h * .06);
+  x.fillStyle = '#2f6b3a'; for (const a of [.1, .17, .86]) { x.beginPath(); x.moveTo(w * a, h * .6); x.lineTo(w * (a - .035), h * .86); x.lineTo(w * (a + .035), h * .86); x.fill(); }
+}
+function setP() {
+  P.s = Math.min((H - 160) / (P.m * 1.0), (W - 120) / (P.n * 2.35)) | 0; const s = P.s;
+  P.bx = 50; P.by = (H - s * P.m) / 2 | 0; const order = [...Array(P.n * P.m).keys()]; for (let i = order.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0;[order[i], order[j]] = [order[j], order[i]]; }
+  const gx = P.bx + s * P.n + 60, gap = 16; P.list = order.map((id, k) => ({ id, x: gx + (k % P.n) * (s * .98 + gap) * .98, y: P.by + (k / P.n | 0) * (s + gap) - 8, ok: false }));
+}
+function drawPuzzle() {
+  const s = P.s; T('Drag every piece to its place in the frame', P.bx, P.by - 44, 20, '#fff', 'left', 600);
+  box(P.bx - 6, P.by - 6, s * P.n + 12, s * P.m + 12, '#2c313c', '#596273', 6);
+  for (let i = 0; i < P.n * P.m; i++) { const a = P.bx + (i % P.n) * s, b = P.by + (i / P.n | 0) * s; x.setLineDash([5, 5]); box(a, b, s, s, null, '#596273'); x.setLineDash([]); spot(`slot ${i}`, a, b, s, s, () => {}); }
+  const small = { w: Math.min(210, s * 1.2) }; small.h = small.w * P.m / P.n; x.save(); x.translate(W - small.w - 24, 16); scene(1, small.w, small.h); x.restore(); T('finished', W - small.w - 34, 28, 13, '#aab', 'right');
+  for (const p of [...P.list].sort((a, b) => (a.ok ? 0 : 1) - (b.ok ? 0 : 1) || (a === P.drag) - (b === P.drag))) {
+    x.save(); x.beginPath(); x.rect(p.x, p.y, s, s); x.clip(); x.translate(p.x - (p.id % P.n) * s, p.y - (p.id / P.n | 0) * s); scene(1, s * P.n, s * P.m); x.restore(); box(p.x, p.y, s, s, null, p.ok ? 'rgba(255,255,255,.25)' : '#fff', 3); if (!p.ok) spot(`piece ${p.id}`, p.x, p.y, s, s, () => {});
+  }
+  document.title = `Playroom puzzle: ${P.list.filter((p) => p.ok).length} of ${P.n * P.m}`;
+}
+
+// ---------- in the right order ----------
+const M = { list: [], next: 1, wrong: 0 };
+function setM() { for (let i = 1; i <= 8; i++) { let a, b, k = 0; do { a = 70 + rnd() * (W - 140); b = 110 + rnd() * (H - 180); } while (M.list.some((q) => Math.hypot(q.x - a, q.y - b) < 90) && k++ < 200); M.list.push({ n: i, x: a, y: b, r: 15 + rnd() * 12 }); } }
+function drawM() {
+  T('Click the numbers from small to big', 50, 50, 20, '#fff', 'left', 600);
+  for (const m of M.list) { const done = m.n < M.next; x.beginPath(); x.arc(m.x, m.y, m.r, 0, 7); x.fillStyle = done ? '#3c4454' : '#ffb454'; x.fill(); T(String(m.n), m.x, m.y + 1, m.r, done ? '#8892a4' : '#201500', 'center', 700); spot(`number ${m.n}`, m.x - m.r, m.y - m.r, m.r * 2, m.r * 2, () => { if (m.n === M.next) M.next++; else M.wrong++; }); }
+  document.title = `Playroom numbers: ${M.next - 1} of 8, ${M.wrong} wrong`;
+}
+
+// ---------- a chat program nobody has ever seen ----------
+const C = { open: '', draft: '', find: '', at: '', finding: false, top: 0, file: '', sent: [], people: [], say: '' };
+function setC() {
+  const n = Number(new URLSearchParams(location.search).get('n') || 1), pick = (l) => l[(rnd() * l.length) | 0]; seed = (n * 7919 + 104729) % 2147483647; for (let i = 0; i < 5; i++) rnd();
+  C.v = { right: !!(n & 1), dark: !!(n & 2), icon: !!(n & 4), send: ['button', 'arrow', 'enter'][n % 3], app: pick(['Nimbus', 'Chirp', 'Loop', 'Talkie']), color: pick(['#2f8f6b', '#5b5bd6', '#c2543d', '#0f7ea8']), row: 46 + (rnd() * 16 | 0) };
+  const all = ['Zubair Malik', 'Nora Shah', 'Leo Fischer', 'Priya Nair', 'Omar Haddad', 'Grace Kim', 'Tomas Novak', 'Sana Iqbal', 'Diego Ruiz', 'Noah Weber', 'Hira Aslam', 'Mei Lin', 'Book club', 'Family'];
+  for (let i = all.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0;[all[i], all[j]] = [all[j], all[i]]; }
+  C.me = pick(['Sam Carter (You)', 'Notes to myself', 'Me', 'My own space']); all.splice(2 + (rnd() * 3 | 0), 0, C.me);
+  C.people = all.map((p) => ({ n: p, last: pick(['ok thanks', 'see the photo', 'tomorrow then', 'haha', 'call me later', 'on my way']) }));
+}
+function field(name, a, b, w, text, hint, at) { const d = C.v.dark; box(a, b, w, 34, d ? '#2b303b' : '#fff', C.at === at ? C.v.color : d ? '#454c5c' : '#c4c9d4', 8); x.save(); x.beginPath(); x.rect(a, b, w, 34); x.clip(); T(text + (C.at === at ? '|' : '') || hint, a + 12, b + 18, 14, text || C.at === at ? (d ? '#fff' : '#111') : '#8a91a0'); x.restore(); spot(name, a, b, w, 34, () => { C.at = at; }); }
+function sendC() { if (!C.open || !(C.draft || C.file)) return; C.sent.push({ to: C.open, text: C.draft, file: C.file }); C.people.find((p) => p.n === C.open).last = C.draft || C.file; C.draft = ''; C.file = ''; }
+function drawC() {
+  const v = C.v, d = v.dark, ink = d ? '#e9ecf2' : '#1a1d24', L = Math.min(330, W * .34), lx = v.right ? W - L : 0, cx = v.right ? 0 : L, cw = W - L;
+  box(0, 0, W, H, d ? '#1c2029' : '#f4f5f8'); box(lx, 0, L, H, d ? '#232833' : '#e6e9ef'); T(v.app, lx + 16, 28, 20, v.color, 'left', 700);
+  let y0 = 54;
+  if (v.icon) { const a = lx + L - 34; x.beginPath(); x.arc(a, 26, 7, 0, 7); x.moveTo(a + 5, 31); x.lineTo(a + 12, 38); x.strokeStyle = ink; x.lineWidth = 2; x.stroke(); spot('search', a - 14, 12, 34, 32, () => { C.finding = !C.finding; C.at = C.finding ? 'find' : ''; C.find = ''; }); }
+  if (!v.icon || C.finding) { field(v.icon ? 'search box' : 'search', lx + 12, y0, L - 24, C.find, 'Find a person', 'find'); y0 += 46; }
+  const list = C.people.filter((p) => p.n.toLowerCase().includes(C.find.toLowerCase())), room_ = H - y0; C.max = Math.max(0, list.length * v.row - room_); C.top = Math.min(C.top, C.max);
+  x.save(); x.beginPath(); x.rect(lx, y0, L, room_); x.clip();
+  list.forEach((p, i) => { const y = y0 + i * v.row - C.top; if (y + v.row < y0 || y > H) return; if (p.n === C.open) box(lx + 6, y + 2, L - 12, v.row - 4, d ? '#343b4a' : '#fff', null, 8); x.beginPath(); x.arc(lx + 32, y + v.row / 2, 15, 0, 7); x.fillStyle = v.color; x.fill(); T(p.n[0], lx + 32, y + v.row / 2 + 1, 14, '#fff', 'center', 700); T(p.n, lx + 58, y + v.row / 2 - 9, 14, ink, 'left', 600); T(p.last, lx + 58, y + v.row / 2 + 10, 12, '#8a91a0');
+    const a = Math.max(y, y0), b = Math.min(y + v.row, H); if (b - a > 14) spot(`chat ${p.n}`, lx, a, L, b - a, () => { C.open = p.n; C.draft = ''; C.file = ''; C.at = v.send === 'arrow' ? '' : 'draft'; }); });
+  x.restore();
+  if (!C.open) { T('Choose a chat', cx + cw / 2, H / 2, 16, '#8a91a0', 'center'); return; }
+  box(cx, 0, cw, 54, d ? '#262c38' : '#fff'); T(C.open, cx + 20, 28, 16, ink, 'left', 700);
+  C.sent.filter((m) => m.to === C.open).slice(-5).forEach((m, i) => { const t = [m.file && `[file] ${m.file}`, m.text].filter(Boolean).join('  '); x.font = `400 14px ${F}`; const w = x.measureText(t).width + 28; box(cx + cw - w - 20, 74 + i * 46, w, 36, v.color, null, 12); T(t, cx + cw - w - 6, 93 + i * 46, 14, '#fff'); });
+  const yb = H - 52, bw = v.send === 'enter' ? 0 : v.send === 'arrow' ? 52 : 92;
+  if (C.file) { box(cx + 16, yb - 46, 260, 36, d ? '#343b4a' : '#dfe4ee', null, 8); T(`${C.file}`, cx + 30, yb - 27, 13, ink); T('x', cx + 262, yb - 28, 13, ink, 'center', 700); spot('remove file', cx + 248, yb - 46, 28, 36, () => { C.file = ''; }); }
+  field('message box', cx + 16, yb, cw - 32 - bw, C.draft, 'Write here, or paste a file', 'draft');
+  if (v.send === 'button') { box(cx + cw - 96, yb, 80, 34, v.color, null, 8); T('Send', cx + cw - 56, yb + 18, 14, '#fff', 'center', 700); spot('send', cx + cw - 96, yb, 80, 34, sendC); }
+  if (v.send === 'arrow') { const a = cx + cw - 38, b = yb + 17; x.beginPath(); x.moveTo(a - 12, b - 11); x.lineTo(a + 14, b); x.lineTo(a - 12, b + 11); x.lineTo(a - 7, b); x.closePath(); x.fillStyle = v.color; x.fill(); spot('send', a - 18, b - 17, 38, 34, sendC); }
+}
+function keyC(e) {
+  const k = C.at === 'find' ? 'find' : C.at === 'draft' ? 'draft' : ''; if (!k || (e.ctrlKey && e.key !== 'a')) return;
+  if (e.key === 'a' && e.ctrlKey) { C.all = true; e.preventDefault(); return; }
+  if (e.key === 'Escape') { if (k === 'find') { C.find = ''; C.at = ''; } } else if (e.key === 'Backspace') C[k] = C.all ? '' : C[k].slice(0, -1);
+  else if (e.key === 'Enter') { if (k === 'find') { const p = C.people.find((q) => q.n.toLowerCase().includes(C.find.toLowerCase())); if (p && C.find) { C.open = p.n; C.draft = ''; C.at = 'draft'; } } else if (C.v.send !== 'button') sendC(); } else if (e.key.length === 1) C[k] = (C.all ? '' : C[k]) + e.key; else return;
+  C.all = false; e.preventDefault(); draw();
+}
+
+const room = location.hash.slice(1) || 'old';
+function draw() { spots = []; x.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); x.fillStyle = '#20242c'; x.fillRect(0, 0, W, H); ({ old: drawOld, puzzle: drawPuzzle, moles: drawM, chat: drawC }[room] || drawOld)(); }
+let set = false;
+function size() { W = innerWidth; H = innerHeight; c.width = W * devicePixelRatio; c.height = H * devicePixelRatio; if (room === 'puzzle' && !P.list.some((p) => p.ok)) setP(); if (room === 'moles' && !set) setM(); if (room === 'chat' && !set) setC(); set = true; draw(); }
+addEventListener('resize', size);
+c.addEventListener('mousedown', (e) => { down = hit(e.offsetX, e.offsetY) || null; if (room === 'puzzle' && down && down.name.startsWith('piece')) { P.drag = P.list.find((p) => p.id === Number(down.name.slice(6))); P.off = [e.offsetX - P.drag.x, e.offsetY - P.drag.y]; P.from = [P.drag.x, P.drag.y]; } draw(); });
+c.addEventListener('mousemove', (e) => { mouse = { x: e.offsetX, y: e.offsetY }; if (P.drag) { P.drag.x = e.offsetX - P.off[0]; P.drag.y = e.offsetY - P.off[1]; draw(); } });
+c.addEventListener('mouseup', (e) => {
+  const u = hit(e.offsetX, e.offsetY);
+  if (P.drag) { const p = P.drag, s = P.s, a = P.bx + (p.id % P.n) * s, b = P.by + (p.id / P.n | 0) * s; if (Math.hypot(p.x - a, p.y - b) < s * .42) { p.x = a; p.y = b; p.ok = true; } else { [p.x, p.y] = P.from; } P.drag = null; }
+  else if (down && u && u.name === down.name) { if (old.ask && u.name !== 'button OK') { /* a question is open */ } else u.go(); }
+  down = null; draw(); });
+c.addEventListener('wheel', (e) => { if (room !== 'chat') return; const L = Math.min(330, W * .34), on = C.v.right ? e.offsetX > W - L : e.offsetX < L; if (on) { C.top = Math.max(0, Math.min(C.max, C.top + e.deltaY * .6)); draw(); } }, { passive: true });
+addEventListener('paste', (e) => { if (room !== 'chat' || !C.open) return; const f = [...e.clipboardData.files][0]; if (f) C.file = f.name; else if (C.at === 'draft') C.draft += e.clipboardData.getData('text'); draw(); });
+addEventListener('keydown', (e) => { if (room === 'chat') { keyC(e); return; } if (room !== 'old' || old.page !== 'new' || old.ask) return; const k = old.at; if (e.key === 'Tab') { e.preventDefault(); old.at = { name: 'phone', phone: 'city', city: 'name' }[k] || 'name'; } else if (!k) return; else if (e.key === 'Backspace') old.f[k] = old.all ? '' : old.f[k].slice(0, -1); else if (e.key === 'a' && e.ctrlKey) { old.all = true; return; } else if (e.key.length === 1 && !e.ctrlKey) old.f[k] = (old.all ? '' : old.f[k]) + e.key; old.all = false; draw(); });
+size();
+// Started by the test: tells it where everything really is, so its answers can be marked. This stays on this PC.
+if (location.protocol === 'http:') { let was = ''; setInterval(() => { const t = JSON.stringify({ title: document.title, chat: room === 'chat' ? { open: C.open, draft: C.draft, file: C.file, sent: C.sent, me: C.me } : null, k: devicePixelRatio, x: screenX + (outerWidth - innerWidth) / 2, y: screenY + outerHeight - innerHeight, spots: truth() }); if (t !== was) { was = t; fetch('/truth', { method: 'POST', body: t }); } }, 100); }
+</script></body></html>

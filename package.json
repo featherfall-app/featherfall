@@ -1,0 +1,37 @@
+{
+  "name": "featherfall",
+  "productName": "Featherfall",
+  "version": "0.1.0",
+  "description": "Featherfall: a free, open-source AI assistant for Windows that points, teaches, draws and acts on your screen.",
+  "main": "src/main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "demo": "node tools/demo-client.js",
+    "dist": "electron-builder --win"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "app.featherfall.desktop",
+    "productName": "Featherfall",
+    "files": [
+      "src/**/*",
+      "LICENSE"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "license": "LICENSE"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+# made on each PC, never shared
+node_modules/
+runtime/
+dist/
+install/*.exe
+.venv/
+__pycache__/
+*.pyc
+brain/models/
+*.log
+.env
+.env.*
+
+# what it learned or remembers about its user
+brain/*.json
+brain/*.csv
+brain/hotwords_runtime.txt
+brain/*_start.txt
+brain/ai_check.txt
+brain/check.txt
+brain/checkup.txt
+brain/compare.txt
+brain/eyes.txt
+brain/last_gemini.txt
+brain/layer_exam.txt
+brain/mind.txt
+brain/practice*.txt
+brain/selftest.txt
+brain/settings_list.txt
+brain/window_test.txt
+chrome/pair.json

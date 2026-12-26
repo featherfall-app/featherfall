@@ -1,0 +1,107 @@
+:root {
+  --ink: #ff6f8f;        /* the dusk of the feather: peach, pink, plum, indigo */
+  --ink-soft: rgba(255, 111, 143, 0.16);
+  --sky: #ff9f86;
+  --text: #13161c;
+  --card: rgba(255, 255, 255, 0.96);
+}
+html, body {
+  margin: 0; width: 100%; height: 100%;
+  background: transparent; overflow: hidden;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  user-select: none; pointer-events: none;
+}
+#layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+#layer .ink {
+  fill: none; stroke: var(--ink); stroke-width: 4;
+  stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.55));
+}
+#layer .ink.tentative { stroke-dasharray: 9 7 !important; stroke-dashoffset: 0 !important; opacity: 0.85; }
+#layer .label-text {
+  fill: #fff; font-size: 22px; font-weight: 600; paint-order: stroke;
+  stroke: rgba(19, 22, 28, 0.85); stroke-width: 5px; stroke-linejoin: round;
+  opacity: 0; transition: opacity 220ms ease;
+}
+#layer .label-text.on { opacity: 1; }
+#layer .fill { fill: var(--ink-soft); }
+#layer .fade { transition: opacity 350ms ease; opacity: 0 !important; }
+#layer .pulse { fill: none; stroke: var(--sky); stroke-width: 3; }
+
+#buddy {
+  position: absolute; left: 0; top: 0; width: 64px; height: 64px; opacity: 0;
+  transform: translate(-100px, -100px); will-change: transform, opacity;
+  transform-origin: 6px 58px;   /* the tip of the quill: exactly there it points */
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.75)) drop-shadow(0 3px 7px rgba(0, 0, 0, 0.35));
+}
+
+#bubble {
+  position: absolute; max-width: 240px; padding: 3px 9px; border-radius: 7px;
+  background: rgba(19, 22, 28, 0.78); color: #fff; font-size: 12.5px; line-height: 1.35;
+  opacity: 0; transition: opacity 180ms ease;
+}
+#bubble.show { opacity: 1; transform: translateY(0); }
+
+/* One quiet line of subtitles at the bottom: what you say, what Featherfall answers. Never on the cursor. */
+#subs {
+  position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%);
+  max-width: min(720px, 70vw); text-align: center; color: #fff;
+  text-shadow: 0 0 3px #000, 0 1px 6px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.7);
+  opacity: 0; transition: opacity 260ms ease;
+}
+#subs.show { opacity: 1; }
+#sub-main { font-size: 19px; line-height: 1.4; font-weight: 500; white-space: pre-wrap; }
+#subs.you #sub-main { font-size: 16px; font-weight: 400; opacity: 0.82; }
+#sub-small { font-size: 12px; opacity: 0.75; margin-bottom: 2px; }
+#sub-small:empty { display: none; }
+
+/* Drawings float on the screen: no board, no box. The soft shade behind them has no edges. */
+#board {
+  position: absolute; left: 50%; top: 4vh; transform: translateX(-50%);
+  width: min(1000px, 78vw, calc((96vh - 190px) * 1.6)); aspect-ratio: 8 / 5;
+  opacity: 0; transition: opacity 320ms ease, transform 320ms ease;
+}
+#board.show { opacity: 1; }
+#board-glow { display: none; }   /* no dark patch behind drawings: only the lines, each with its own thin dark edge */
+#board-canvas { position: absolute; inset: 0; }
+#board-canvas img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+  opacity: 0; transition: opacity 320ms ease; filter: drop-shadow(0 0 1px rgba(0, 0, 0, 1)) drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 4px rgba(0, 0, 0, 0.55)); }
+#board-canvas img.on { opacity: 1; }
+
+#model, #model-labels { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%);
+  opacity: 0; transition: opacity 260ms ease; }
+#model { filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.45)); }
+#model.show, #model-labels.show { opacity: 1; }
+#model-labels div { position: absolute; left: 0; top: 0; font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap;
+  text-shadow: 0 0 3px #000, 0 0 8px rgba(0, 0, 0, 0.95); }
+body.grab { cursor: grab; pointer-events: auto; }
+#board.three { opacity: 0.55; }
+
+#board.three.away #board-glow { opacity: 0; transition: opacity 260ms ease; }
+
+/* The notch: grows out of the top edge under the camera. The black shape and the feather are drawn on the canvas, the words lie on top. */
+#notch { position: absolute; left: 50%; top: 0; width: 520px; height: 300px; transform: translateX(-50%); }
+#notch-ink { position: absolute; left: 0; top: 0; width: 520px; height: 300px; }
+#notch-words { position: absolute; left: 50%; top: 0; transform: translateX(-50%); height: 0; overflow: hidden; color: #f6f4f8; transition: opacity 120ms ease; box-sizing: border-box; }
+#notch-words p, #notch-ruler { margin: 0; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; letter-spacing: 0.1px; }
+#notch-words p.line, #notch-ruler.line { font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; }
+#notch-words p.card, #notch-ruler.card { font-size: 13.5px; line-height: 19px; font-weight: 450; white-space: pre-wrap; overflow-wrap: anywhere; }
+#notch-ruler { position: absolute; left: -9999px; top: 0; visibility: hidden; width: max-content; }
+#notch-words p { opacity: 0; }
+#notch-words.in p { opacity: 1; animation: notch-in 230ms cubic-bezier(.2, .7, .2, 1); }
+@keyframes notch-in { from { opacity: 0; transform: translateY(6px); filter: blur(3px); } 40% { opacity: 0.25; } to { opacity: 1; transform: none; filter: none; } }
+#notch-words.say p { position: absolute; left: 20px; right: 20px; top: 31px; text-align: center; overflow: hidden; color: rgba(246, 244, 248, 0.9); }
+#notch-words.say p.long { mask-image: linear-gradient(90deg, transparent, #000 26px); }
+#notch-words.step p, #notch-words.timer p { position: absolute; left: 40px; right: 14px; top: 8px; overflow: hidden; text-overflow: ellipsis; }
+#notch-words.step b, #notch-words.timer b { position: absolute; right: 13px; top: 8px; font-size: 12px; line-height: 18px; font-weight: 600; color: #ffb79a; font-variant-numeric: tabular-nums; }
+#notch-words.step b:not(:empty) ~ p, #notch-words.step p:has(+ b:not(:empty)) { right: 44px; }
+#notch-words.timer p { top: 6px; right: 58px; color: rgba(246, 244, 248, 0.72); }
+#notch-words.timer b { top: 6px; font-size: 14px; color: #fff; }
+#notch-words.timer.soon b { color: #ffb27a; }
+#notch-words.card p { position: absolute; left: 42px; top: 9px; overflow: hidden; }
+#notch-words.done p::after { content: "  ✓"; color: #ffb27a; font-weight: 700; }
+#notch-words .btns { position: absolute; left: 40px; right: 14px; bottom: 9px; display: flex; gap: 8px; }
+#notch-words button { flex: 1; max-width: 130px; height: 28px; border: 0; border-radius: 14px; font: 600 12.5px "Segoe UI", system-ui, sans-serif; color: #fff; background: rgba(255, 255, 255, 0.14); pointer-events: auto; cursor: pointer; transition: background 120ms ease, transform 120ms ease; }
+#notch-words button:first-child { color: #1b1016; background: linear-gradient(90deg, #ffb27a, #ff7fa6 60%, #c77be6); }
+#notch-words button:hover { background-color: rgba(255, 255, 255, 0.24); transform: scale(1.03); }
+@media (prefers-reduced-motion: reduce) { #notch-words.in p { animation: none; } #notch-words button { transition: none; } }

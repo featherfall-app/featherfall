@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <title>Featherfall overlay</title>
+  <link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+  <svg id="layer" xmlns="http://www.w3.org/2000/svg"></svg>
+  <canvas id="buddy" aria-hidden="true"></canvas>
+  <div id="bubble"></div>
+  <div id="board">
+    <div id="board-glow"></div>
+    <div id="board-canvas"><img id="board-img-a" alt=""><img id="board-img-b" alt=""></div>
+  </div>
+  <canvas id="model"></canvas>
+  <div id="model-labels"></div>
+  <div id="subs"><div id="sub-small"></div><div id="sub-main"></div></div>
+  <div id="notch"><canvas id="notch-ink"></canvas><div id="notch-words"></div></div>
+  <div id="notch-ruler" aria-hidden="true"></div>
+  <script src="model3d.js"></script>
+  <script src="feather.js"></script>
+  <script src="notch.js"></script>
+  <script src="overlay.js"></script>
+</body>
+</html>
